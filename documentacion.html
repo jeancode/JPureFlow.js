@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JPureFlow.js · Documentación Oficial</title>
+  <style>
+    :root {
+      --color-bg: #0B0A09;
+      --color-surface: #141210;
+      --color-surface-card: #1A1815;
+      --color-border: #2A2621;
+      --color-border-bright: #3D3730;
+      --color-text: #EDE9E1;
+      --color-muted: #9A9488;
+      --color-accent: #C4622D;
+      --color-accent-soft: #E8B08A;
+      --color-blue: #4C8DFF;
+      --color-emerald: #10B981;
+      --color-purple: #A855F7;
+      --color-rose: #F43F5E;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    
+    .sidebar-search {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--color-border);
+      color: var(--color-text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .sidebar-search:focus {
+      border-color: var(--color-accent);
+    }
+    
+    .hidden-by-search {
+      display: none !important;
+    }
+
+    
+    /* GitHub Button Styles */
+    .github-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--color-text);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--color-border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .github-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--color-accent);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .brand-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .brand-container .brand {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    /* Sidebar Navigation */
+    aside {
+      width:  270px;
+      background: var(--color-surface);
+      border-right: 1px solid var(--color-border);
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      padding:  16px 12px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .brand-logo {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--color-accent), #E89050);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: #fff; font-weight: 800;
+    }
+
+    nav { display: flex; flex-direction: column; gap: 3px; }
+    .nav-section {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--color-muted);
+      margin: 14px 8px 4px 8px;
+    }
+    nav a {
+      color: var(--color-muted);
+      text-decoration: none;
+      font-size:  11.5px;
+      padding:  4px 8px;
+      border-radius: 6px;
+      transition: all .15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    nav a:hover {
+      color: var(--color-text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    nav a.active {
+      color: var(--color-accent-soft);
+      background: rgba(196, 98, 45, 0.15);
+      font-weight: 600;
+    }
+
+    /* Main Content Area */
+    main {
+      margin-left: 300px;
+      flex: 1;
+      padding: 40px 60px 80px 60px;
+      max-width: 1200px;
+    }
+
+    .hero {
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .hero h1 {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #FFF, var(--color-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 15px;
+      color: var(--color-muted);
+      max-width: 850px;
+    }
+
+    .doc-section {
+      margin-bottom: 56px;
+      scroll-margin-top: 40px;
+    }
+    .doc-section h2 {
+      font-size: 23px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--color-text);
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 10px;
+    }
+    .doc-section h2 .icon { font-size: 20px; }
+    .doc-section p {
+      color: #C2BBB0;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    /* Code Blocks */
+    .code-block {
+      background: #0E0D0B;
+      border: 1px solid var(--color-border);
+      border-radius: 10px 10px 0 0;
+      margin: 14px 0 0 0;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #14120F;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 12px;
+      color: var(--color-muted);
+      font-family: var(--font-mono);
+    }
+    .code-header button {
+      background: transparent;
+      border: 1px solid #332D26;
+      color: var(--color-muted);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .code-header button:hover {
+      color: var(--color-text);
+      border-color: var(--color-accent);
+    }
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+      color: #E2DCD2;
+    }
+
+    /* LIVE PREVIEW CONTAINER */
+    .preview-box {
+      background: #080706;
+      background-image: radial-gradient(rgba(154, 148, 136, 0.25) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 1px solid var(--color-border);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .preview-label {
+      position: absolute;
+      top: 8px; right: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--color-accent-soft);
+      background: rgba(196, 98, 45, 0.15);
+      border: 1px solid rgba(196, 98, 45, 0.3);
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    /* SLEEK CUSTOM SCROLLBAR DESIGN */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0A09;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2621;
+      border-radius: 4px;
+      border: 2px solid #0B0A09;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-accent);
+    }
+
+    /* SVG FLOW ANIMATION KEYFRAMES */
+    @keyframes flowDash {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -28; }
+    }
+
+    .preview-edge-line {
+      stroke: #60A5FA !important;
+      stroke-width: 3px !important;
+      stroke-dasharray: 8 6 !important;
+      fill: none !important;
+      animation: flowDash 0.9s linear infinite !important;
+      filter: drop-shadow(0 0 5px rgba(96, 165, 250, 0.9)) !important;
+    }
+
+    /* RENDERED NODE PREVIEW STYLES */
+    .preview-node {
+      position: relative;
+      min-width: 240px;
+      background: rgba(26, 24, 21, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #322E28;
+      border-radius: 10px;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+      user-select: none;
+    }
+    .preview-node-header {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px;
+      font-size: 13px; font-weight: 600;
+      border-bottom: 1px solid #2A2620;
+      min-height: 36px;
+    }
+    .preview-node-icon { font-size: 14px; display: inline-flex; align-items: center; }
+    .preview-badge { font-size: 10px; font-weight: 400; color: var(--color-muted); opacity: 0.8; }
+    .preview-controls { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+    .preview-node-btn {
+      background: transparent; border: none; color: var(--color-muted);
+      font-size: 12px; width: 20px; height: 20px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 4px; cursor: pointer;
+    }
+    .preview-node-btn:hover { color: var(--color-text); background: rgba(255,255,255,0.12); }
+    .preview-node-body { padding: 8px 0; }
+    .preview-node-ports { display: flex; justify-content: space-between; gap: 16px; width: 100%; }
+    .preview-ports-col { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+    .preview-ports-col.inputs { align-items: flex-start; }
+    .preview-ports-col.outputs { align-items: flex-end; }
+    .preview-port-row {
+      position: relative; display: flex; align-items: center; gap: 6px;
+      padding: 4px 8px; width: 100%; min-height: 24px; box-sizing: border-box; min-width: 0;
+    }
+    .preview-ports-col.inputs .preview-port-row { justify-content: flex-start; padding-left: 14px; padding-right: 4px; }
+    .preview-ports-col.outputs .preview-port-row { justify-content: flex-end; text-align: right; padding-right: 14px; padding-left: 4px; }
+    .preview-port-label {
+      font-size: 11px; color: var(--color-text); font-weight: 500; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1;
+    }
+    .preview-port-type {
+      font-size: 9px; color: var(--color-muted); background: #121110;
+      padding: 1px 4px; border-radius: 3px; border: 1px solid #2B2721; text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .preview-handle {
+      position: absolute; width: 12px; height: 12px; border-radius: 50%;
+      background: var(--color-surface); border: 2px solid var(--color-accent);
+      z-index: 15;
+    }
+    .preview-handle.invalid {
+      border-color: #EF4444 !important;
+      background: rgba(239, 68, 68, 0.4) !important;
+      box-shadow: 0 0 10px #EF4444 !important;
+    }
+    .preview-ports-col.inputs .preview-handle { left: -5px; top: 50%; transform: translateY(-50%); }
+    .preview-ports-col.outputs .preview-handle { right: -5px; top: 50%; transform: translateY(-50%); }
+
+    code {
+      font-family: var(--font-mono); font-size: 12px;
+      background: #1C1A17; color: var(--color-accent-soft);
+      padding: 2px 6px; border-radius: 4px; border: 1px solid #2E2923;
+    }
+
+    /* Syntax Highlighting */
+    .kw { color: #F472B6; font-weight: 600; }
+    .fn { color: #60A5FA; }
+    .str { color: #34D399; }
+    .num { color: #FBBF24; }
+    .cm { color: #71717A; font-style: italic; }
+    .prop { color: #E8B08A; }
+    /* COLLAPSIBLE ACCORDION DROPDOWN SIDEBAR */
+    .accordion-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--color-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding:  6px 6px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all .15s ease;
+      text-align: left;
+    }
+    .accordion-header:hover {
+      color: var(--color-text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .accordion-header.active {
+      color: var(--color-accent-soft);
+    }
+    .accordion-header .chevron {
+      font-size: 10px;
+      transition: transform .2s ease;
+    }
+    .accordion-header:not(.active) .chevron {
+      transform: rotate(-90deg);
+    }
+    .accordion-content {
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      padding-left: 4px;
+    }
+    .accordion-content.open {
+      display: flex;
+    }
+    /* LIVE INTERACTIVE IFRAME DEMO */
+    .iframe-preview-box {
+      width: 100%;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      margin: 24px 0;
+      background: #0E0D0B;
+    }
+    .iframe-header {
+      background: #14120F;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .iframe-header .dots { display: flex; gap: 6px; }
+    .iframe-header .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .iframe-header .dot.red { background: #FF5F56; }
+    .iframe-header .dot.yellow { background: #FFBD2E; }
+    .iframe-header .dot.green { background: #27C93F; }
+    .iframe-title {
+      font-size: 12px; font-weight: 600; color: var(--color-accent-soft); font-family: var(--font-mono);
+    }
+    .live-demo-iframe {
+      width: 100%;
+      height: 480px;
+      border: none;
+      background: #0B0A09;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Nav -->
+  <aside>
+        <div class="brand-container">
+      <div class="brand">
+        <div class="brand-logo">Δ</div>
+        <span>JPureFlow.js</span>
+      </div>
+      <a href="https://github.com/jeancode" target="_blank" rel="noopener noreferrer" class="github-link" title="Ver GitHub de jeancode">
+        <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+    </div>
+    
+    <input type="text" id="doc-search" class="sidebar-search" placeholder="🔍 Buscar en la documentación..." />
+
+    <nav>
+      <!-- CATEGORY 1: QUICKSTART -->
+      <button class="accordion-header active">
+        <span>🚀 1. Inicio Rápido</span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="accordion-content open">
+        <a href="#quickstart"><span>Guía e Integración</span></a>
+      </div>
+
+      <!-- CATEGORY 2: NODE CONFIG -->
+      <button class="accordion-header active">
+        <span>📝 1. Propiedades Nodo</span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="accordion-content open">
+        <a href="#prop-id"><span>1. id (Identificador)</span></a>
+        <a href="#prop-nombre"><span>2. nombre (Título)</span></a>
+        <a href="#prop-tipo"><span>3. tipo (Categoría)</span></a>
+        <a href="#prop-icon"><span>4. icon (Emoji)</span></a>
+        <a href="#prop-close"><span>5. close (Botón ✕)</span></a>
+        <a href="#prop-minimize"><span>6. minimize (Botón ─)</span></a>
+        <a href="#prop-minimized"><span>7. minimized (Colapsado)</span></a>
+        <a href="#prop-animated"><span>8. animated (Flujo SVG)</span></a>
+        <a href="#prop-backdropblur"><span>9. backdropBlur (Vidrio)</span></a>
+        <a href="#prop-tooltip"><span>10. tooltip (Etiqueta Flotante)</span></a>
+        <a href="#prop-glassshine"><span>11. glassShine (Reflejo Vidrio)</span></a>
+        <a href="#prop-magnetic"><span>12. magnetic (Repulsión Magnética)</span></a>
+      </div>
+
+      <!-- CATEGORY 3: HEADER -->
+      <button class="accordion-header active">
+        <span>🎩 2. Estilos Cabecera</span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="accordion-content open">
+        <a href="#header-background"><span>13. header.background</span></a>
+        <a href="#header-textcolor"><span>14. header.textColor</span></a>
+        <a href="#header-dotcolor"><span>15. header.dotColor</span></a>
+        <a href="#header-borderbottom"><span>16. header.borderBottom</span></a>
+      </div>
+
+      <!-- CATEGORY 4: STYLE NODE -->
+      <button class="accordion-header active">
+        <span>🎨 3. Estilos Tarjeta</span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="accordion-content open">
+        <a href="#style-background"><span>17. style_node.background</span></a>
+        <a href="#style-border"><span>18. style_node.border</span></a>
+        <a href="#style-radius"><span>19. style_node.borderRadius</span></a>
+        <a href="#style-width"><span>20. style_node.width</span></a>
+        <a href="#style-shadow"><span>21. style_node.boxShadow</span></a>
+      </div>
+
+      <!-- CATEGORY 5: PORTS -->
+      <button class="accordion-header active">
+        <span>🔌 4. Puertos y Conectores</span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="accordion-content open">
+        <a href="#port-color"><span>22. port.color</span></a>
+        <a href="#port-disponible"><span>23. port.disponible</span></a>
+      </div>
+
+      <!-- CATEGORY 6: VALIDATION -->
+      <button class="accordion-header active">
+        <span>🛡️ 5. Validación Tipos</span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="accordion-content open">
+        <a href="#strict-types"><span>24. strictTypes</span></a>
+      </div>
+
+      <!-- CATEGORY 7: REALTIME UPDATES -->
+      <button class="accordion-header active">
+        <span>⚡ 6. Tiempo Real</span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="accordion-content open">
+        <a href="#realtime-updatenode"><span>25. graph.updateNode()</span></a>
+        <a href="#realtime-helpers"><span>26. Métodos Helper en Vivo</span></a>
+        <a href="#hitarea-config"><span>27. hitArea (Campo de Acción)</span></a>
+      </div>
+
+      <!-- CATEGORY 8: EVENTS -->
+      <button class="accordion-header active">
+        <span>📡 7. Sistema de Eventos</span>
+        <span class="chevron">▼</span>
+      </button>
+      <div class="accordion-content open">
+        <a href="#events-system"><span>28. Eventos (connected, nodeDeleted)</span></a>
+      </div>
+      <!-- CATEGORY 9: MOTOR AVANZADO -->
+      <button class="accordion-header active">
+        <span>⚙️ 8. Motor Avanzado UI</span>
+        <svg class="chevron" viewBox="0 0 24 24" width="16" height="16"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="accordion-body">
+        <a href="#estado-controles"><span>29. Controles UI y Binding</span></a>
+        <a href="#historial-telemetria"><span>30. Exportar, Undo y Memoria</span></a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main>
+    <div class="hero">
+      <h1>JPureFlow.js — Documentación Oficial</h1>
+      <p>Aprende a integrar la librería de nodos interactivos paso a paso: importación de archivos, marcado HTML del lienzo, inicialización de la API pública y catálogo completo de propiedades con previsualización en tiempo real.</p>
+      <div class="hero-actions">
+        <a href="https://github.com/jeancode" target="_blank" rel="noopener noreferrer" class="github-link">
+          <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub @jeancode</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 0: INICIO RÁPIDO -->
+    <section id="quickstart" class="doc-section">
+      <h2><span class="icon">🚀</span> Inicio Rápido: Integración Paso a Paso</h2>
+      <p>Para integrar el motor de nodos visuales en tu proyecto web, sigue estos sencillos pasos:</p>
+
+      <h3>Paso 1: Incluir la Librería en tu HTML</h3>
+      <p>Importa el archivo principal <code>nodos.html</code> o los archivos distribuidos <code>nodos.css</code> y <code>nodos.js</code> en la cabecera o antes del cierre de <code>&lt;/body&gt;</code>:</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>index.html (Importación)</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">&lt;!-- 1. Estilos y motor de nodos --&gt;</span>
+<span class="kw">&lt;script</span> <span class="prop">src</span>=<span class="str">"nodos.js"</span><span class="kw">&gt;&lt;/script&gt;</span>
+<span class="kw">&lt;link</span> <span class="prop">rel</span>=<span class="str">"stylesheet"</span> <span class="prop">href</span>=<span class="str">"nodos.css"</span><span class="kw">&gt;</span></pre>
+      </div>
+
+      <h3>Paso 2: Crear el Contenedor y Lienzo HTML</h3>
+      <p>Añade el elemento raíz <code>#app</code> con el lienzo de cuadrícula <code>#canvas</code>, las capas SVG para conectores y el contenedor de nodos <code>#nodes</code>:</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>index.html (Marcado del Lienzo)</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="kw">&lt;div</span> <span class="prop">id</span>=<span class="str">"app"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;canvas</span> <span class="prop">id</span>=<span class="str">"canvas"</span><span class="kw">&gt;&lt;/canvas&gt;</span>
+  <span class="kw">&lt;div</span> <span class="prop">id</span>=<span class="str">"viewport"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;svg</span> <span class="prop">id</span>=<span class="str">"svg-edges"</span> <span class="prop">viewBox</span>=<span class="str">"-3000 -3000 9000 9000"</span><span class="kw">&gt;&lt;/svg&gt;</span>
+    <span class="kw">&lt;svg</span> <span class="prop">id</span>=<span class="str">"edge-temp"</span> <span class="prop">viewBox</span>=<span class="str">"-3000 -3000 9000 9000"</span><span class="kw">&gt;&lt;/svg&gt;</span>
+    <span class="kw">&lt;div</span> <span class="prop">id</span>=<span class="str">"nodes"</span><span class="kw">&gt;&lt;/div&gt;</span>
+  <span class="kw">&lt;/div&gt;</span>
+<span class="kw">&lt;/div&gt;</span></pre>
+      </div>
+
+      <h3>Paso 3: Inicializar Nodos y Conexiones</h3>
+      <p>Una vez cargado el lienzo, utiliza el objeto global <code>window.graph</code> para instanciar nodos y crear conexiones:</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>app.js (Inicialización de Nodos)</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. Crear el primer nodo (Origen API)</span>
+<span class="kw">const</span> <span class="prop">nodoAPI</span> = <span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">id</span>: <span class="str">'n_input'</span>,
+  <span class="prop">nombre</span>: <span class="str">'Fuente API Raw'</span>,
+  <span class="prop">tipo</span>: <span class="str">'entrada'</span>,
+  <span class="prop">icon</span>: <span class="str">'⚡'</span>,
+  <span class="prop">posicion</span>: { <span class="prop">x</span>: <span class="num">150</span>, <span class="prop">y</span>: <span class="num">200</span> },
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_trigger'</span>, <span class="prop">label</span>: <span class="str">'Webhook Event'</span>, <span class="prop">tipo</span>: <span class="str">'any'</span> }],
+  <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'raw_json'</span>,   <span class="prop">label</span>: <span class="str">'JSON Payload'</span>,  <span class="prop">tipo</span>: <span class="str">'json'</span>, <span class="prop">color</span>: <span class="str">'#60A5FA'</span> }]
+});
+
+<span class="cm">// 2. Crear el segundo nodo (Agente LLM IA)</span>
+<span class="kw">const</span> <span class="prop">nodoAI</span> = <span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">id</span>: <span class="str">'n_ai'</span>,
+  <span class="prop">nombre</span>: <span class="str">'Agente LLM Inteligente'</span>,
+  <span class="prop">tipo</span>: <span class="str">'proceso'</span>,
+  <span class="prop">icon</span>: <span class="str">'🤖'</span>,
+  <span class="prop">posicion</span>: { <span class="prop">x</span>: <span class="num">550</span>, <span class="prop">y</span>: <span class="num">200</span> },
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_data'</span>,  <span class="prop">label</span>: <span class="str">'Payload'</span>,    <span class="prop">tipo</span>: <span class="str">'json'</span>,   <span class="prop">color</span>: <span class="str">'#60A5FA'</span> }],
+  <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'out_resp'</span>, <span class="prop">label</span>: <span class="str">'Respuesta'</span>,  <span class="prop">tipo</span>: <span class="str">'string'</span>, <span class="prop">color</span>: <span class="str">'#F97316'</span> }]
+});
+
+      <h3>Paso 4: Documento HTML Completo Listo para Copiar y Usar</h3>
+      <p>Aquí tienes la plantilla HTML completa y autónoma que puedes copiar en un archivo <code>index.html</code> para probar el motor de inmediato:</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>index_completo.html (Plantilla Completa)</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="kw">&lt;!DOCTYPE html&gt;</span>
+<span class="kw">&lt;html</span> <span class="prop">lang</span>=<span class="str">"es"</span><span class="kw">&gt;</span>
+<span class="kw">&lt;head&gt;</span>
+  <span class="kw">&lt;meta</span> <span class="prop">charset</span>=<span class="str">"UTF-8"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;meta</span> <span class="prop">name</span>=<span class="str">"viewport"</span> <span class="prop">content</span>=<span class="str">"width=device-width, initial-scale=1.0"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;title&gt;</span>Mi Primer Lienzo de Nodos<span class="kw">&lt;/title&gt;</span>
+  
+  <span class="cm">&lt;!-- 1. Estilos CSS del motor --&gt;</span>
+  <span class="kw">&lt;link</span> <span class="prop">rel</span>=<span class="str">"stylesheet"</span> <span class="prop">href</span>=<span class="str">"nodos.css"</span><span class="kw">&gt;</span>
+<span class="kw">&lt;/head&gt;</span>
+<span class="kw">&lt;body&gt;</span>
+
+  <span class="cm">&lt;!-- 2. Estructura del Lienzo y Nodos --&gt;</span>
+  <span class="kw">&lt;div</span> <span class="prop">id</span>=<span class="str">"app"</span><span class="kw">&gt;</span>
+    <span class="kw">&lt;canvas</span> <span class="prop">id</span>=<span class="str">"canvas"</span><span class="kw">&gt;&lt;/canvas&gt;</span>
+    <span class="kw">&lt;div</span> <span class="prop">id</span>=<span class="str">"viewport"</span><span class="kw">&gt;</span>
+      <span class="kw">&lt;svg</span> <span class="prop">id</span>=<span class="str">"svg-edges"</span> <span class="prop">viewBox</span>=<span class="str">"-3000 -3000 9000 9000"</span><span class="kw">&gt;&lt;/svg&gt;</span>
+      <span class="kw">&lt;svg</span> <span class="prop">id</span>=<span class="str">"edge-temp"</span> <span class="prop">viewBox</span>=<span class="str">"-3000 -3000 9000 9000"</span><span class="kw">&gt;&lt;/svg&gt;</span>
+      <span class="kw">&lt;div</span> <span class="prop">id</span>=<span class="str">"nodes"</span><span class="kw">&gt;&lt;/div&gt;</span>
+    <span class="kw">&lt;/div&gt;</span>
+  <span class="kw">&lt;/div&gt;</span>
+
+  <span class="cm">&lt;!-- 3. Script del Motor de Nodos --&gt;</span>
+  <span class="kw">&lt;script</span> <span class="prop">src</span>=<span class="str">"nodos.js"</span><span class="kw">&gt;&lt;/script&gt;</span>
+
+  <span class="cm">&lt;!-- 4. Código de Inicialización del Grafo --&gt;</span>
+  <span class="kw">&lt;script&gt;</span>
+    <span class="fn">document</span>.<span class="fn">addEventListener</span>(<span class="str">'DOMContentLoaded'</span>, () =&gt; {
+      <span class="cm">// Crear Nodo Origen (API)</span>
+      <span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">addNode</span>({
+        <span class="prop">id</span>: <span class="str">'n_input'</span>,
+        <span class="prop">nombre</span>: <span class="str">'Fuente API Raw'</span>,
+        <span class="prop">tipo</span>: <span class="str">'entrada'</span>,
+        <span class="prop">icon</span>: <span class="str">'⚡'</span>,
+        <span class="prop">posicion</span>: { <span class="prop">x</span>: <span class="num">150</span>, <span class="prop">y</span>: <span class="num">200</span> },
+        <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_trigger'</span>, <span class="prop">label</span>: <span class="str">'Webhook Event'</span>, <span class="prop">tipo</span>: <span class="str">'any'</span> }],
+        <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'raw_json'</span>,   <span class="prop">label</span>: <span class="str">'JSON Payload'</span>,  <span class="prop">tipo</span>: <span class="str">'json'</span>, <span class="prop">color</span>: <span class="str">'#60A5FA'</span> }]
+      });
+
+      <span class="cm">// Crear Nodo Proceso (Agente LLM)</span>
+      <span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">addNode</span>({
+        <span class="prop">id</span>: <span class="str">'n_ai'</span>,
+        <span class="prop">nombre</span>: <span class="str">'Agente LLM Inteligente'</span>,
+        <span class="prop">tipo</span>: <span class="str">'proceso'</span>,
+        <span class="prop">icon</span>: <span class="str">'🤖'</span>,
+        <span class="prop">posicion</span>: { <span class="prop">x</span>: <span class="num">550</span>, <span class="prop">y</span>: <span class="num">200</span> },
+        <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_data'</span>,  <span class="prop">label</span>: <span class="str">'Payload'</span>,    <span class="prop">tipo</span>: <span class="str">'json'</span>,   <span class="prop">color</span>: <span class="str">'#60A5FA'</span> }],
+        <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'out_resp'</span>, <span class="prop">label</span>: <span class="str">'Respuesta'</span>,  <span class="prop">tipo</span>: <span class="str">'string'</span>, <span class="prop">color</span>: <span class="str">'#F97316'</span> }]
+      });
+
+      <span class="cm">// Conectar Nodos</span>
+      <span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">connect</span>(<span class="str">'n_input'</span>, <span class="str">'raw_json'</span>, <span class="str">'n_ai'</span>, <span class="str">'in_data'</span>, <span class="str">'#60A5FA'</span>, { <span class="prop">animated</span>: <span class="kw">true</span> });
+    });
+  <span class="kw">&lt;/script&gt;</span>
+<span class="kw">&lt;/body&gt;</span>
+<span class="kw">&lt;/html&gt;</span></pre>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: ID -->
+    <section id="prop-id" class="doc-section">
+      <h2><span class="icon">🆔</span> 1. Propiedad <code>id</code></h2>
+      <p>Identificador único del nodo en el grafo. Se muestra en la insignia identificadora <code>#id</code> de la cabecera.</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_id.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">id</span>: <span class="str">'nodo_custom_99'</span>, <span class="cm">// 👈 ID personalizado</span>
+  <span class="prop">nombre</span>: <span class="str">'Procesador ID Único'</span>,
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_1'</span>, <span class="prop">label</span>: <span class="str">'Entrada Raw'</span>, <span class="prop">tipo</span>: <span class="str">'json'</span>, <span class="prop">color</span>: <span class="str">'#60A5FA'</span> }],
+  <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'out_1'</span>, <span class="prop">label</span>: <span class="str">'Salida Procesada'</span>, <span class="prop">tipo</span>: <span class="str">'string'</span>, <span class="prop">color</span>: <span class="str">'#F97316'</span> }]
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización Renderizada con Entradas y Salidas</div>
+        <div class="preview-node" style="width:260px;">
+          <div class="preview-node-header">
+            <span style="width:8px;height:8px;border-radius:50%;background:#C4622D;flex:none;"></span>
+            <span>Procesador ID Único</span>
+            <span class="preview-badge">#nodo_custom_99</span>
+            <div class="preview-controls"><button class="preview-node-btn">&#8212;</button><button class="preview-node-btn" style="color:#FF5555;">&#10005;</button></div>
+          </div>
+          <div class="preview-node-body">
+            <div class="preview-node-ports">
+              <div class="preview-ports-col inputs"><div class="preview-port-row"><div class="preview-handle" style="border-color:#60A5FA;"></div><span class="preview-port-label">Entrada Raw</span><span class="preview-port-type">json</span></div></div>
+              <div class="preview-ports-col outputs"><div class="preview-port-row"><span class="preview-port-type">string</span><span class="preview-port-label">Salida Procesada</span><div class="preview-handle" style="border-color:#F97316;"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: NOMBRE -->
+    <section id="prop-nombre" class="doc-section">
+      <h2><span class="icon">🏷️</span> 2. Propiedad <code>nombre</code></h2>
+      <p>Texto principal del título mostrado en la cabecera.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_nombre.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Gestor de Pagos Stripe'</span>, <span class="cm">// 👈 Título visible</span>
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_order'</span>, <span class="prop">label</span>: <span class="str">'Orden Compra'</span>, <span class="prop">tipo</span>: <span class="str">'json'</span>, <span class="prop">color</span>: <span class="str">'#60A5FA'</span> }],
+  <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'out_pay'</span>, <span class="prop">label</span>: <span class="str">'Confirmación'</span>, <span class="prop">tipo</span>: <span class="str">'string'</span>, <span class="prop">color</span>: <span class="str">'#34D399'</span> }]
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización Renderizada con Entradas y Salidas</div>
+        <div class="preview-node" style="width:260px;">
+          <div class="preview-node-header">
+            <span style="width:8px;height:8px;border-radius:50%;background:#C4622D;flex:none;"></span>
+            <span>Gestor de Pagos Stripe</span>
+            <span class="preview-badge">#n2</span>
+            <div class="preview-controls"><button class="preview-node-btn">&#8212;</button><button class="preview-node-btn" style="color:#FF5555;">&#10005;</button></div>
+          </div>
+          <div class="preview-node-body">
+            <div class="preview-node-ports">
+              <div class="preview-ports-col inputs"><div class="preview-port-row"><div class="preview-handle" style="border-color:#60A5FA;"></div><span class="preview-port-label">Orden Compra</span><span class="preview-port-type">json</span></div></div>
+              <div class="preview-ports-col outputs"><div class="preview-port-row"><span class="preview-port-type">string</span><span class="preview-port-label">Confirmación</span><div class="preview-handle" style="border-color:#34D399;"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <!-- PROPIEDAD: TIPO -->
+    <section id="prop-tipo" class="doc-section">
+      <h2><span class="icon">🏷️</span> 3. Propiedad <code>tipo</code></h2>
+      <p>Define la categoría y el esquema de color base del nodo: <code>'entrada'</code> (azul #4C8DFF), <code>'proceso'</code> (naranja #C4622D) o <code>'salida'</code> (verde #10B981).</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_tipo.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Nodo Entrada'</span>,
+  <span class="prop">tipo</span>: <span class="str">'entrada'</span>, <span class="cm">// 'entrada' | 'proceso' | 'salida'</span>
+  <span class="prop">salidas</span>: [{ <span class="prop">id</span>: <span class="str">'out_raw'</span>, <span class="prop">label</span>: <span class="str">'Datos'</span> }]
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización de Categoría</div>
+        <div class="preview-node" style="width:260px; border-color:#4C8DFF;">
+          <div class="preview-node-header" style="background:#111827;">
+            <span style="width:8px;height:8px;border-radius:50%;background:#4C8DFF;flex:none;"></span>
+            <span style="color:#60A5FA;">Nodo Entrada</span>
+            <span class="preview-badge" style="color:#60A5FA; border-color:#1E40AF;">#n1</span>
+            <div class="preview-controls"><button class="preview-node-btn">&#8212;</button><button class="preview-node-btn" style="color:#FF5555;">&#10005;</button></div>
+          </div>
+          <div class="preview-node-body">
+            <div class="preview-node-ports">
+              <div class="preview-ports-col outputs"><div class="preview-port-row"><span class="preview-port-label">Datos</span><div class="preview-handle" style="border-color:#4C8DFF;"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: ICON -->
+    <section id="prop-icon" class="doc-section">
+      <h2><span class="icon">🎨</span> 4. Propiedad <code>icon</code></h2>
+      <p>Emoji o símbolo tipográfico colocado antes del título en la cabecera del nodo para identificación visual rápida.</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_icon.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Filtro Neuronal'</span>,
+  <span class="prop">icon</span>: <span class="str">'🧠'</span>, <span class="cm">// 👈 Emoji decorativo</span>
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_vec'</span>, <span class="prop">label</span>: <span class="str">'Vector'</span> }]
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización con Icono</div>
+        <div class="preview-node" style="width:260px;">
+          <div class="preview-node-header">
+            <span style="font-size:14px;">🧠</span>
+            <span>Filtro Neuronal</span>
+            <span class="preview-badge">#n3</span>
+            <div class="preview-controls"><button class="preview-node-btn">&#8212;</button><button class="preview-node-btn" style="color:#FF5555;">&#10005;</button></div>
+          </div>
+          <div class="preview-node-body">
+            <div class="preview-node-ports">
+              <div class="preview-ports-col inputs"><div class="preview-port-row"><div class="preview-handle"></div><span class="preview-port-label">Vector</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: CLOSE -->
+    <section id="prop-close" class="doc-section">
+      <h2><span class="icon">❌</span> 5. Propiedad <code>close</code></h2>
+      <p>Controla la presencia del botón de eliminación (<code>✕</code>) en la esquina superior derecha del nodo.</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_close.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Nodo Protegido'</span>,
+  <span class="prop">close</span>: <span class="kw">false</span> <span class="cm">// 👈 Oculta el botón de cerrar para evitar eliminación accidental</span>
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización (Sin botón Cerrar)</div>
+        <div class="preview-node" style="width:260px;">
+          <div class="preview-node-header">
+            <span>Nodo Protegido</span>
+            <div class="preview-controls"><button class="preview-node-btn">&#8212;</button></div>
+          </div>
+          <div class="preview-node-body" style="padding:10px; font-size:11px; color:#9A9488; text-align:center;">Nodo sin botón de borrado</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: MINIMIZE -->
+    <section id="prop-minimize" class="doc-section">
+      <h2><span class="icon">➖</span> 6. Propiedad <code>minimize</code></h2>
+      <p>Permite habilitar o deshabilitar el botón de minimizar (<code>─</code>) en la cabecera del nodo.</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_minimize.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Panel Fijo'</span>,
+  <span class="prop">minimize</span>: <span class="kw">true</span> <span class="cm">// 👈 Muestra botón de colapso rápido</span>
+});</pre>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: MINIMIZED -->
+    <section id="prop-minimized" class="doc-section">
+      <h2><span class="icon">📦</span> 7. Propiedad <code>minimized</code></h2>
+      <p>Define si el nodo se inicializa en estado colapsado (mostrando únicamente la barra de cabecera) u ordenado completo.</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_minimized.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Nodo Compacto Inicial'</span>,
+  <span class="prop">minimized</span>: <span class="kw">true</span> <span class="cm">// 👈 Inicia colapsado</span>
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización Colapsada</div>
+        <div class="preview-node" style="width:260px;">
+          <div class="preview-node-header">
+            <span>Nodo Compacto Inicial</span>
+            <div class="preview-controls"><button class="preview-node-btn">&#43;</button><button class="preview-node-btn" style="color:#FF5555;">&#10005;</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: ANIMATED (DOS NODOS CONECTADOS) -->
+    <section id="prop-animated" class="doc-section">
+      <h2><span class="icon">✨</span> 8. Propiedad <code>animated</code> (Animación de Flujo SVG entre Dos Nodos)</h2>
+      <p>Cuando <code>animated: true</code> está activo, el trazo de curvatura Bézier SVG entre dos puertos muestra una animación punteada continua (<code>stroke-dasharray: 8 6</code> con keyframes GPU) que simula la transmisión dinámica de datos.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_dos_nodos_conectados_animados.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. Nodo Origen (Fuente API):</span>
+<span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">id</span>: <span class="str">'n_input'</span>,
+  <span class="prop">nombre</span>: <span class="str">'Fuente de Datos API'</span>,
+  <span class="prop">icon</span>: <span class="str">'⚡'</span>,
+  <span class="prop">animated</span>: <span class="kw">true</span>, <span class="cm">// 👈 Flujo animado activado en la salida</span>
+  <span class="prop">salidas</span>: [{ <span class="prop">id</span>: <span class="str">'raw_json'</span>, <span class="prop">label</span>: <span class="str">'JSON Stream'</span>, <span class="prop">tipo</span>: <span class="str">'json'</span>, <span class="prop">color</span>: <span class="str">'#60A5FA'</span> }]
+});
+
+<span class="cm">// 2. Nodo Destino (Agente LLM):</span>
+<span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">id</span>: <span class="str">'n_ai'</span>,
+  <span class="prop">nombre</span>: <span class="str">'Agente LLM IA'</span>,
+  <span class="prop">icon</span>: <span class="str">'🤖'</span>,
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_payload'</span>, <span class="prop">label</span>: <span class="str">'Payload'</span>, <span class="prop">tipo</span>: <span class="str">'json'</span>, <span class="prop">color</span>: <span class="str">'#60A5FA'</span> }]
+});
+
+<span class="cm">// 3. Conectar ambos nodos con flujo animado:</span>
+<span class="fn">graph</span>.<span class="fn">connect</span>(<span class="str">'n_input'</span>, <span class="str">'raw_json'</span>, <span class="str">'n_ai'</span>, <span class="str">'in_payload'</span>, <span class="str">'#60A5FA'</span>, { <span class="prop">animated</span>: <span class="kw">true</span> });</pre>
+      </div>
+
+      <!-- DEMO EN VIVO CON IFRAME INTERACTIVO -->
+      <div class="iframe-preview-box">
+        <div class="iframe-header">
+          <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+          <span class="iframe-title">⚡ Lienzo Interactivo en Vivo (nodos.html) — Haz clic y arrastra conectores para ver la animación SVG</span>
+        </div>
+        <iframe src="nodos.html" class="live-demo-iframe" title="Demostración en vivo de nodos interactivos"></iframe>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: BACKDROP BLUR -->
+    <section id="prop-backdropblur" class="doc-section">
+      <h2><span class="icon">🔮</span> 9. Propiedad <code>backdropBlur</code></h2>
+      <p>Nivel de desenfoque Glassmorphism de la tarjeta (ej: <code>'24px'</code>).</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_backdropblur.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Nodo Cristal Esmerilado'</span>,
+  <span class="prop">backdropBlur</span>: <span class="str">'24px'</span>,
+  <span class="prop">style_node</span>: { <span class="prop">background</span>: <span class="str">'rgba(15, 23, 42, 0.7)'</span> },
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_blur'</span>, <span class="prop">label</span>: <span class="str">'Sensor'</span>, <span class="prop">tipo</span>: <span class="str">'json'</span>, <span class="prop">color</span>: <span class="str">'#38BDF8'</span> }],
+  <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'out_blur'</span>, <span class="prop">label</span>: <span class="str">'Filtro'</span>, <span class="prop">tipo</span>: <span class="str">'string'</span>, <span class="prop">color</span>: <span class="str">'#38BDF8'</span> }]
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización Renderizada con Entradas y Salidas</div>
+        <div class="preview-node" style="background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(24px); border: 1px solid #38BDF8; width: 260px;">
+          <div class="preview-node-header"><span style="color:#7DD3FC;">Nodo Cristal Esmerilado</span></div>
+          <div class="preview-node-body">
+            <div class="preview-node-ports">
+              <div class="preview-ports-col inputs"><div class="preview-port-row"><div class="preview-handle" style="border-color:#38BDF8;"></div><span class="preview-port-label">Sensor</span></div></div>
+              <div class="preview-ports-col outputs"><div class="preview-port-row"><span class="preview-port-label">Filtro</span><div class="preview-handle" style="border-color:#38BDF8;"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: TOOLTIP -->
+    <section id="prop-tooltip" class="doc-section">
+      <h2><span class="icon">💬</span> 10. Propiedad <code>tooltip</code> (Etiqueta Flotante sobre Textos Cortados <code>...</code>)</h2>
+      <p>Activa (<code>true</code>, por defecto) o desactiva (<code>false</code>) la etiqueta flotante (tooltip) que muestra el texto completo sin recortar al pasar el puntero sobre títulos o conectores con puntos suspensivos <code>...</code>.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_tooltip.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. Activar etiquetas flotantes (tooltip por defecto):</span>
+<span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Procesador de Pagos Internacionales Stripe LLC'</span>, <span class="cm">// 👈 Muestra tooltip completo al pasar el ratón</span>
+  <span class="prop">tooltip</span>: <span class="kw">true</span>,
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_1'</span>, <span class="prop">label</span>: <span class="str">'Payload Completo Transacción'</span> }]
+});
+
+<span class="cm">// 2. Desactivar etiquetas flotantes:</span>
+<span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Nodo Sin Etiqueta Flotante'</span>,
+  <span class="prop">tooltip</span>: <span class="kw">false</span> <span class="cm">// 👈 Desactiva el tooltip en título y conectores</span>
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización Renderizada con Tooltip (title attribute)</div>
+        <div class="preview-node" style="width:260px;">
+          <div class="preview-node-header">
+            <span class="preview-node-title" title="Procesador de Pagos Internacionales Stripe LLC" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">Procesador de Pagos...</span>
+            <div class="preview-controls"><button class="preview-node-btn">&#8212;</button><button class="preview-node-btn" style="color:#FF5555;">&#10005;</button></div>
+          </div>
+          <div class="preview-node-body">
+            <div class="preview-node-ports">
+              <div class="preview-ports-col inputs"><div class="preview-port-row"><div class="preview-handle"></div><span class="preview-port-label" title="Payload Completo Transacción">Payload Completo...</span></div></div>
+              <div class="preview-ports-col outputs"><div class="preview-port-row"><span class="preview-port-label" title="Resultado Proceso">Resultado Proceso</span><div class="preview-handle"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: GLASS SHINE REFLECTION -->
+    <section id="prop-glassshine" class="doc-section">
+      <h2><span class="icon">✨</span> 11. Propiedad <code>glassShine</code> (Animación de Reflejo de Vidrio)</h2>
+      <p>Activa una animación continua de destello de luz diagonal sobre la superficie de vidrio de la tarjeta (efecto de cristal esmerilado con reflejo solar o neón).</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_glass_shine.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. Activar el reflejo de cristal animado continuo en un nodo:</span>
+<span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Motor Quantum LLM Cristal'</span>,
+  <span class="prop">glassShine</span>: <span class="kw">true</span>, <span class="cm">// 👈 O glassReflection: true / reflejoVidrio: true</span>
+  <span class="prop">style_node</span>: { <span class="prop">backdropBlur</span>: <span class="str">'20px'</span> }
+});
+
+<span class="cm">// 2. O modificar el efecto en tiempo real:</span>
+<span class="fn">graph</span>.<span class="fn">updateNode</span>(<span class="str">'n_ai'</span>, { <span class="prop">glassShine</span>: <span class="kw">true</span> });</pre>
+      </div>
+    </section>
+
+    <!-- PROPIEDAD: MAGNETIC REPULSION -->
+    <section id="prop-magnetic" class="doc-section">
+      <h2><span class="icon">🧲</span> 12. Propiedad <code>magnetic</code> (Repulsión Magnética entre Nodos)</h2>
+      <p>Activa un campo magnético de repulsión alrededor del nodo. Cuando otro nodo se aproxima a menos de 260px, la física lo empuja suavemente para evitar superposiciones y colisiones.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_magnetic.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. Activar el campo magnético repulsor en un nodo:</span>
+<span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Nodo Repulsor Magnético'</span>,
+  <span class="prop">magnetic</span>: <span class="kw">true</span>, <span class="cm">// 👈 O magnetico: true</span>
+  <span class="prop">posicion</span>: { <span class="prop">x</span>: <span class="num">300</span>, <span class="prop">y</span>: <span class="num">300</span> }
+});
+
+<span class="cm">// 2. O activar/desactivar la repulsión en tiempo real:</span>
+<span class="fn">graph</span>.<span class="fn">updateNode</span>(<span class="str">'n_ai'</span>, { <span class="prop">magnetic</span>: <span class="kw">true</span> });
+<span class="fn">graph</span>.<span class="fn">setMagnetic</span>(<span class="str">'n_ai'</span>, <span class="kw">false</span>);</pre>
+      </div>
+    </section>
+
+    <!-- PROPIEDADES DE HEADER -->
+    <section id="header-background" class="doc-section">
+      <h2><span class="icon">🎩</span> 13. <code>header.background</code></h2>
+      <p>Fondo o gradiente exclusivo de la cabecera.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_header_bg.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Gradiente Magenta'</span>,
+  <span class="prop">header</span>: { <span class="prop">background</span>: <span class="str">'linear-gradient(90deg, #831843, #111827)'</span> },
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_1'</span>, <span class="prop">label</span>: <span class="str">'Entrada'</span> }],
+  <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'out_1'</span>, <span class="prop">label</span>: <span class="str">'Salida'</span> }]
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización con Entradas y Salidas</div>
+        <div class="preview-node" style="width:260px;">
+          <div class="preview-node-header" style="background: linear-gradient(90deg, #831843, #111827);">
+            <span>Gradiente Magenta</span>
+          </div>
+          <div class="preview-node-body"><div class="preview-node-ports"><div class="preview-ports-col inputs"><div class="preview-port-row"><div class="preview-handle"></div><span class="preview-port-label">Entrada</span></div></div><div class="preview-ports-col outputs"><div class="preview-port-row"><span class="preview-port-label">Salida</span><div class="preview-handle"></div></div></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="header-textcolor" class="doc-section">
+      <h2><span class="icon">🎨</span> 14. <code>header.textColor</code></h2>
+      <p>Color del texto del título de la cabecera.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_header_textcolor.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Texto Rosa Brillante'</span>,
+  <span class="prop">header</span>: { <span class="prop">textColor</span>: <span class="str">'#F472B6'</span> },
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_1'</span>, <span class="prop">label</span>: <span class="str">'Entrada'</span> }],
+  <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'out_1'</span>, <span class="prop">label</span>: <span class="str">'Salida'</span> }]
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización con Entradas y Salidas</div>
+        <div class="preview-node" style="width:260px;">
+          <div class="preview-node-header">
+            <span style="color:#F472B6;">Texto Rosa Brillante</span>
+          </div>
+          <div class="preview-node-body"><div class="preview-node-ports"><div class="preview-ports-col inputs"><div class="preview-port-row"><div class="preview-handle"></div><span class="preview-port-label">Entrada</span></div></div><div class="preview-ports-col outputs"><div class="preview-port-row"><span class="preview-port-label">Salida</span><div class="preview-handle"></div></div></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESTILOS TARJETA (style_node) -->
+        <!-- ESTILO: HEADER DOTCOLOR -->
+    <section id="header-dotcolor" class="doc-section">
+      <h2><span class="icon">🟢</span> 15. Propiedad <code>header.dotColor</code></h2>
+      <p>Color del punto indicador de estado o actividad en la cabecera del nodo.</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_dotcolor.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Sensor Online'</span>,
+  <span class="prop">header</span>: { <span class="prop">dotColor</span>: <span class="str">'#10B981'</span> } <span class="cm">// Verde esmeralda neón</span>
+});</pre>
+      </div>
+    </section>
+
+    <!-- ESTILO: HEADER BORDERBOTTOM -->
+    <section id="header-borderbottom" class="doc-section">
+      <h2><span class="icon">➖</span> 16. Propiedad <code>header.borderBottom</code></h2>
+      <p>Personaliza el separador visual entre la cabecera y el cuerpo del nodo.</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_borderbottom.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Panel Con Borde Neón'</span>,
+  <span class="prop">header</span>: { <span class="prop">borderBottom</span>: <span class="str">'1px solid #C4622D'</span> }
+});</pre>
+      </div>
+    </section>
+
+    <section id="style-background" class="doc-section">
+      <h2><span class="icon">🎨</span> 17. <code>style_node.background</code></h2>
+      <p>Color de fondo completo de la tarjeta del nodo.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_style_bg.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Fondo Azul Noche'</span>,
+  <span class="prop">style_node</span>: { <span class="prop">background</span>: <span class="str">'rgba(15, 23, 42, 0.95)'</span> },
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_1'</span>, <span class="prop">label</span>: <span class="str">'Entrada'</span> }],
+  <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'out_1'</span>, <span class="prop">label</span>: <span class="str">'Salida'</span> }]
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización con Entradas y Salidas</div>
+        <div class="preview-node" style="background: rgba(15, 23, 42, 0.95); width: 260px;">
+          <div class="preview-node-header"><span>Fondo Azul Noche</span></div>
+          <div class="preview-node-body"><div class="preview-node-ports"><div class="preview-ports-col inputs"><div class="preview-port-row"><div class="preview-handle"></div><span class="preview-port-label">Entrada</span></div></div><div class="preview-ports-col outputs"><div class="preview-port-row"><span class="preview-port-label">Salida</span><div class="preview-handle"></div></div></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="style-border" class="doc-section">
+      <h2><span class="icon">🖼️</span> 18. <code>style_node.border</code></h2>
+      <p>Estilo y color del borde perimetral del nodo.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_style_border.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Borde Cyan Brillante'</span>,
+  <span class="prop">style_node</span>: { <span class="prop">border</span>: <span class="str">'1px solid #38BDF8'</span> },
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_1'</span>, <span class="prop">label</span>: <span class="str">'Entrada'</span> }],
+  <span class="prop">salidas</span>:  [{ <span class="prop">id</span>: <span class="str">'out_1'</span>, <span class="prop">label</span>: <span class="str">'Salida'</span> }]
+});</pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización con Entradas y Salidas</div>
+        <div class="preview-node" style="border: 1px solid #38BDF8; width: 260px;">
+          <div class="preview-node-header"><span>Borde Cyan Brillante</span></div>
+          <div class="preview-node-body"><div class="preview-node-ports"><div class="preview-ports-col inputs"><div class="preview-port-row"><div class="preview-handle" style="border-color:#38BDF8;"></div><span class="preview-port-label">Entrada</span></div></div><div class="preview-ports-col outputs"><div class="preview-port-row"><span class="preview-port-label">Salida</span><div class="preview-handle" style="border-color:#38BDF8;"></div></div></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STRICT TYPES -->
+        <!-- ESTILO: STYLE_NODE.BORDERRADIUS -->
+    <section id="style-radius" class="doc-section">
+      <h2><span class="icon">🔲</span> 19. Propiedad <code>style_node.borderRadius</code></h2>
+      <p>Curvatura de las esquinas del nodo (ej: <code>'16px'</code>, <code>'4px'</code>).</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_radius.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Nodo Muy Redondeado'</span>,
+  <span class="prop">style_node</span>: { <span class="prop">borderRadius</span>: <span class="str">'18px'</span> }
+});</pre>
+      </div>
+    </section>
+
+    <!-- ESTILO: STYLE_NODE.WIDTH -->
+    <section id="style-width" class="doc-section">
+      <h2><span class="icon">📏</span> 20. Propiedad <code>style_node.width</code></h2>
+      <p>Ancho explícito del nodo en píxeles (ej: <code>'320px'</code> o numérico <code>320</code>).</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_width.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Panel Panorámico'</span>,
+  <span class="prop">style_node</span>: { <span class="prop">width</span>: <span class="str">'340px'</span> }
+});</pre>
+      </div>
+    </section>
+
+    <!-- ESTILO: STYLE_NODE.BOXSHADOW -->
+    <section id="style-shadow" class="doc-section">
+      <h2><span class="icon">💡</span> 21. Propiedad <code>style_node.boxShadow</code></h2>
+      <p>Sombra o resplandor exterior flotante para destacar nodos prioritarios.</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_shadow.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Nodo Resplandeciente'</span>,
+  <span class="prop">style_node</span>: { <span class="prop">boxShadow</span>: <span class="str">'0 0 25px rgba(196, 98, 45, 0.4)'</span> }
+});</pre>
+      </div>
+    </section>
+
+    <!-- PUERTOS: COLOR -->
+    <section id="port-color" class="doc-section">
+      <h2><span class="icon">🎨</span> 22. Propiedad <code>port.color</code></h2>
+      <p>Color individual de los pines de conexión (conectores de entrada o salida).</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_port_color.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Pines Multicolores'</span>,
+  <span class="prop">salidas</span>: [
+    { <span class="prop">id</span>: <span class="str">'out_1'</span>, <span class="prop">label</span>: <span class="str">'Canal Rojo'</span>, <span class="prop">color</span>: <span class="str">'#EF4444'</span> },
+    { <span class="prop">id</span>: <span class="str">'out_2'</span>, <span class="prop">label</span>: <span class="str">'Canal Azul'</span>, <span class="prop">color</span>: <span class="str">'#3B82F6'</span> }
+  ]
+});</pre>
+      </div>
+    </section>
+
+    <!-- PUERTOS: DISPONIBLE -->
+    <section id="port-disponible" class="doc-section">
+      <h2><span class="icon">🔒</span> 23. Propiedad <code>port.disponible</code></h2>
+      <p>Indica si un puerto está habilitado o deshabilitado para recibir nuevas conexiones.</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_port_disponible.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Puerto Bloqueado'</span>,
+  <span class="prop">entradas</span>: [{ <span class="prop">id</span>: <span class="str">'in_lock'</span>, <span class="prop">label</span>: <span class="str">'Exclusivo'</span>, <span class="prop">disponible</span>: <span class="kw">false</span> }]
+});</pre>
+      </div>
+    </section>
+
+    <section id="strict-types" class="doc-section">
+      <h2><span class="icon">🛡️</span> 24. Validación de Tipos (<code>strictTypes</code>)</h2>
+      <p>Feedback visual en rojo e inhabilitación al intentar conectar tipos de datos no coincidentes.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_strict_types.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="fn">graph</span>.<span class="fn">setStrictTypes</span>(<span class="kw">true</span>); <span class="cm">// 👈 Activa validación estricta</span></pre>
+      </div>
+      <div class="preview-box">
+        <div class="preview-label">👁️ Previsualización de Conector Incompatible (Pin Rojo .invalid)</div>
+        <div class="preview-node" style="width:270px; border-color:#EF4444;">
+          <div class="preview-node-header"><span style="color:#FCA5A5;">Nodo Incompatible</span></div>
+          <div class="preview-node-body">
+            <div class="preview-node-ports">
+              <div class="preview-ports-col inputs">
+                <div class="preview-port-row">
+                  <div class="preview-handle invalid"></div>
+                  <span class="preview-port-label" style="color:#FCA5A5;">Entrada Archivo</span>
+                  <span class="preview-port-type" style="border-color:#EF4444; color:#FCA5A5;">file</span>
+                </div>
+              </div>
+              <div class="preview-ports-col outputs">
+                <div class="preview-port-row">
+                  <span class="preview-port-type">json</span>
+                  <span class="preview-port-label">Salida JSON</span>
+                  <div class="preview-handle"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODIFICACIÓN EN TIEMPO REAL: UPDATE NODE -->
+    <section id="realtime-updatenode" class="doc-section">
+      <h2><span class="icon">🔄</span> 25. Modificación en Tiempo Real (<code>graph.updateNode</code> / <code>node.update</code>)</h2>
+      <p>Permite modificar dinámicamente cualquier propiedad de un nodo ya creado (título, ícono, estilo de tarjeta, colores de cabecera, desenfoque) en tiempo real sin destruir el nodo ni perder sus conexiones existentes.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_actualizacion_tiempo_real.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. Mediante la API pública global graph:</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">updateNode</span>(<span class="str">'nodo_ai_1'</span>, {
+  <span class="prop">nombre</span>: <span class="str">'Super Agente LLM Turbo'</span>, <span class="cm">// 👈 Cambia el título en vivo</span>
+  <span class="prop">icon</span>: <span class="str">'🔥'</span>,                         <span class="cm">// 👈 Cambia el ícono en vivo</span>
+  <span class="prop">header</span>: {
+    <span class="prop">background</span>: <span class="str">'rgba(239, 68, 68, 0.25)'</span>,
+    <span class="prop">textColor</span>: <span class="str">'#FCA5A5'</span>,
+    <span class="prop">dotColor</span>: <span class="str">'#EF4444'</span>,
+    <span class="prop">borderBottom</span>: <span class="str">'1px solid rgba(239, 68, 68, 0.4)'</span>
+  },
+  <span class="prop">style_node</span>: {
+    <span class="prop">background</span>: <span class="str">'rgba(43, 17, 17, 0.88)'</span>,
+    <span class="prop">border</span>: <span class="str">'1px solid #EF4444'</span>,
+    <span class="prop">boxShadow</span>: <span class="str">'0 12px 36px rgba(239, 68, 68, 0.35)'</span>
+  }
+});
+
+<span class="cm">// 2. O invocando la instancia directa del nodo:</span>
+<span class="kw">const</span> <span class="prop">nodo</span> = <span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">getNode</span>(<span class="str">'nodo_ai_1'</span>);
+<span class="prop">nodo</span>.<span class="fn">update</span>({ <span class="prop">backdropBlur</span>: <span class="str">'20px'</span> });</pre>
+      </div>
+
+      <!-- DEMO INTERACTIVA EN VIVO CON IFRAME -->
+      <div class="iframe-preview-box">
+        <div class="iframe-header">
+          <div class="dots"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+          <span class="iframe-title">⚡ Prueba en Vivo: Haz clic en el botón "⚡ cambiar en vivo" en la barra superior para ver updateNode()</span>
+        </div>
+        <iframe src="nodos.html" class="live-demo-iframe" title="Demostración en vivo de modificación en tiempo real"></iframe>
+      </div>
+    </section>
+
+    <!-- MÉTODOS HELPER EN VIVO -->
+    <section id="realtime-helpers" class="doc-section">
+      <h2><span class="icon">⚡</span> 26. Métodos Helper de Modificación Directa en Vivo</h2>
+      <p>La API <code>window.graph</code> expone funciones abreviadas para modificar aspectos individuales de cualquier nodo:</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_helpers_en_vivo.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. Cambiar únicamente el título:</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">setTitle</span>(<span class="str">'n_ai'</span>, <span class="str">'Motor Quantum LLM'</span>);
+
+<span class="cm">// 2. Cambiar únicamente el ícono de la cabecera:</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">setIcon</span>(<span class="str">'n_ai'</span>, <span class="str">'✨'</span>);
+
+<span class="cm">// 3. Mover posición X,Y en el lienzo (redibuja conexiones SVG automáticamente):</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">setPosition</span>(<span class="str">'n_ai'</span>, <span class="num">650</span>, <span class="num">320</span>);
+
+<span class="cm">// 4. Cambiar únicamente los estilos visuales de la tarjeta:</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">setStyle</span>(<span class="str">'n_ai'</span>, {
+  <span class="prop">background</span>: <span class="str">'rgba(46, 16, 53, 0.9)'</span>,
+  <span class="prop">border</span>: <span class="str">'1px solid #D946EF'</span>
+});</pre>
+      </div>
+    </section>
+
+    <!-- CONFIGURACIÓN DEL CAMPO DE ACCIÓN (HIT AREA) -->
+    <section id="hitarea-config" class="doc-section">
+      <h2><span class="icon">🎯</span> 27. Control del Campo de Acción de Conexiones (<code>hitArea</code>)</h2>
+      <p>Permite personalizar el área activa transparente para clic/hover alrededor de las líneas de conexión SVG. Se puede definir el grosor de tolerancia (<code>width</code>), la opacidad o transparencia (<code>opacity</code>), el color transparente base (<code>color</code>) y el resplandor al pasar el ratón (<code>hoverColor</code>).</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_hit_area.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. CAMPO DE ACCIÓN 100% INVISIBLE (Sin resplandor pero totalmente interactivo de 40px):</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">connect</span>(<span class="str">'n_input'</span>, <span class="str">'raw_json'</span>, <span class="str">'n_ai'</span>, <span class="str">'in_payload'</span>, <span class="str">'#60A5FA'</span>, {
+  <span class="prop">animated</span>: <span class="kw">true</span>,
+  <span class="prop">hitArea</span>: {
+    <span class="prop">invisible</span>: <span class="kw">true</span>, <span class="cm">// 👈 Campo de clic totalmente invisible (sin resplandor)</span>
+    <span class="prop">width</span>: <span class="num">40</span>        <span class="cm">// 👈 Mantiene 40px de área de clic/tolerancia sin alterar la línea</span>
+  }
+});
+
+<span class="cm">// 2. O de forma global para todo el lienzo (Campo 100% Invisible):</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">setHitArea</span>({
+  <span class="prop">invisible</span>: <span class="kw">true</span>,   <span class="cm">// 👈 Invisibilidad total del campo (sin color base ni resplandor hover)</span>
+  <span class="prop">width</span>: <span class="num">36</span>        <span class="cm">// 👈 Mantiene 36px de grosor de tolerancia para clics</span>
+});
+
+<span class="cm">// 3. Configuración con resplandor neón personalizado:</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">setHitArea</span>({
+  <span class="prop">width</span>: <span class="num">48</span>,                               <span class="cm">// 👈 Grosor del área de clic en px</span>
+  <span class="prop">color</span>: <span class="str">'rgba(255, 255, 255, 0.01)'</span>,      <span class="cm">// 👈 Color base transparente</span>
+  <span class="prop">hoverColor</span>: <span class="str">'rgba(96, 165, 250, 0.35)'</span>,  <span class="cm">// 👈 Color de resplandor neón al pasar el ratón</span>
+  <span class="prop">opacity</span>: <span class="num">1</span>                              <span class="cm">// 👈 Opacidad del campo</span>
+});</pre>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 25: SISTEMA DE EVENTOS -->
+    <section id="events-system" class="doc-section">
+      <h2><span class="icon">📡</span> 28. Sistema de Eventos (Conexión, Desconexión, Clics, Clic Derecho y Touch)</h2>
+      <p>Permite registrar escuchadores de eventos mediante <code>graph.on()</code> para reaccionar a cambios en el lienzo, clics sobre nodos, toques táctiles en móviles, sincronizar con backend, o ejecutar callbacks personalizados.</p>
+
+      <div class="code-block">
+        <div class="code-header"><span>ejemplo_eventos.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. Escuchar CLIC IZQUIERDO sobre un nodo:</span>
+<span class="fn">graph</span>.<span class="fn">on</span>(<span class="str">'nodeClick'</span>, ({ <span class="prop">node</span>, <span class="prop">x</span>, <span class="prop">y</span> }) => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'🖱️ Clic Izquierdo en:'</span>, <span class="prop">node</span>.<span class="prop">nombre</span>);
+});
+
+<span class="cm">// 2. Escuchar CLIC DERECHO / MENÚ CONTEXTUAL sobre un nodo:</span>
+<span class="fn">graph</span>.<span class="fn">on</span>(<span class="str">'nodeRightClick'</span>, ({ <span class="prop">node</span>, <span class="prop">x</span>, <span class="prop">y</span> }) => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'🖱️ Clic Derecho en:'</span>, <span class="prop">node</span>.<span class="prop">nombre</span>);
+});
+
+<span class="cm">// 3. Escuchar DOBLE CLIC sobre un nodo:</span>
+<span class="fn">graph</span>.<span class="fn">on</span>(<span class="str">'nodeDblClick'</span>, ({ <span class="prop">node</span> }) => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'⚡ Doble clic en:'</span>, <span class="prop">node</span>.<span class="prop">nombre</span>);
+});
+
+<span class="cm">// 4. Escuchar EVENTOS TÁCTILES en móviles/tablets:</span>
+<span class="fn">graph</span>.<span class="fn">on</span>(<span class="str">'nodeTouchStart'</span>, ({ <span class="prop">node</span>, <span class="prop">touches</span> }) => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'📱 Toque táctil detectado en:'</span>, <span class="prop">node</span>.<span class="prop">nombre</span>);
+});
+
+<span class="cm">// 5. Escuchar CONEXIÓN entre dos puertos/nodos:</span>
+<span class="fn">graph</span>.<span class="fn">on</span>(<span class="str">'connected'</span>, (<span class="prop">edge</span>) => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'✅ Nueva conexión:'</span>, <span class="prop">edge</span>.<span class="prop">from</span>, <span class="str">'➔'</span>, <span class="prop">edge</span>.<span class="prop">to</span>);
+});
+
+<span class="cm">// 6. Escuchar DESCONEXIÓN o borrado de línea:</span>
+<span class="fn">graph</span>.<span class="fn">on</span>(<span class="str">'disconnected'</span>, (<span class="prop">edge</span>) => {
+  <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'❌ Conexión eliminada:'</span>, <span class="prop">edge</span>.<span class="prop">id</span>);
+});
+
+<span class="cm">// 7. Escuchar CREACIÓN y ELIMINACIÓN de nodos:</span>
+<span class="fn">graph</span>.<span class="fn">on</span>(<span class="str">'nodeCreated'</span>, (<span class="prop">node</span>) => <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'📦 Creado:'</span>, <span class="prop">node</span>.<span class="prop">nombre</span>));
+<span class="fn">graph</span>.<span class="fn">on</span>(<span class="str">'nodeDeleted'</span>, ({ <span class="prop">id</span> }) => <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'🗑️ Eliminado:'</span>, <span class="prop">id</span>));</pre>
+      </div>
+    </section>
+  
+        <!-- SECCIÓN 11: ESTADOS Y CONTROLES UI -->
+    <section id="estado-controles" class="doc-section">
+      <h2><span class="icon">🎛️</span> 29. Estados & Controles UI Avanzados</h2>
+      <p>Inyecta interfaces de usuario nativas directamente en el cuerpo de tus nodos. Todos los controles cuentan con un estilo oscuro premium, animaciones fluidas y un sistema de <strong>Data Binding</strong> automático hacia el <code>estadoInterno</code> del nodo.</p>
+      
+      <h3>Tipos de Controles Soportados:</h3>
+      <ul>
+        <li><code>text</code> y <code>number</code>: Campos de entrada oscuros con bordes neón al enfocar.</li>
+        <li><code>slider</code>: Deslizador con track en relieve y thumb circular blanco.</li>
+        <li><code>select</code>: Menú desplegable flotante 100% personalizado (no nativo), con animaciones hover.</li>
+        <li><code>checkbox</code>: Interruptor animado estilo iOS (Toggle Switch).</li>
+        <li><code>color</code>: Selector de color cuadrado estilizado.</li>
+        <li><code>button</code>: Botón de acción (interceptable a través de <code>window.graph.onControlClick</code>).</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-header"><span>config_nodos_ui.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. Crear un nodo con controles ricos</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">addNode</span>({
+  <span class="prop">nombre</span>: <span class="str">'Panel Maestro'</span>,
+  <span class="prop">controles</span>: [
+    { <span class="prop">tipo</span>: <span class="str">'text'</span>, <span class="prop">id</span>: <span class="str">'endpoint'</span>, <span class="prop">label</span>: <span class="str">'URL'</span>, <span class="prop">defaultValue</span>: <span class="str">'https://api...'</span> },
+    { <span class="prop">tipo</span>: <span class="str">'slider'</span>, <span class="prop">id</span>: <span class="str">'velocidad'</span>, <span class="prop">label</span>: <span class="str">'Velocidad'</span>, <span class="prop">min</span>: <span class="num">1</span>, <span class="prop">max</span>: <span class="num">100</span> },
+    { <span class="prop">tipo</span>: <span class="str">'select'</span>, <span class="prop">id</span>: <span class="str">'modelo'</span>, <span class="prop">label</span>: <span class="str">'Motor IA'</span>, <span class="prop">options</span>: [<span class="str">'GPT-4'</span>, <span class="str">'Claude'</span>] },
+    { <span class="prop">tipo</span>: <span class="str">'color'</span>, <span class="prop">id</span>: <span class="str">'color_fondo'</span>, <span class="prop">label</span>: <span class="str">'Color Fondo'</span>, <span class="prop">defaultValue</span>: <span class="str">'#C4622D'</span> },
+    { <span class="prop">tipo</span>: <span class="str">'checkbox'</span>, <span class="prop">id</span>: <span class="str">'modo_ios'</span>, <span class="prop">label</span>: <span class="str">'Toggle iOS'</span> },
+    { <span class="prop">tipo</span>: <span class="str">'button'</span>, <span class="prop">id</span>: <span class="str">'btn_ejecutar'</span>, <span class="prop">text</span>: <span class="str">'Ejecutar'</span>, <span class="prop">color</span>: <span class="str">'#10B981'</span> }
+  ],
+  <span class="prop">htmlPersonalizado</span>: <span class="str">'&lt;div&gt;UI inyectada...&lt;/div&gt;'</span>
+});
+
+<span class="cm">// 2. Interceptar el evento de clic en botones</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="prop">onControlClick</span> = (<span class="prop">nodeId</span>, <span class="prop">ctrlId</span>, <span class="prop">estado</span>) => {
+  <span class="kw">if</span> (<span class="prop">ctrlId</span> === <span class="str">'btn_ejecutar'</span>) {
+      <span class="fn">console</span>.<span class="fn">log</span>(<span class="str">'Se hizo clic en el botón del nodo:'</span>, <span class="prop">nodeId</span>);
+      <span class="cm">// Ejemplo: Imprimir JSON en consola</span>
+      <span class="fn">console</span>.<span class="fn">dir</span>(<span class="fn">JSON</span>.<span class="fn">parse</span>(<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">export</span>(<span class="kw">true</span>)));
+  }
+};
+
+<span class="cm">// 3. Leer estado interno manualmente desde otra parte</span>
+<span class="kw">let</span> <span class="prop">vel</span> = <span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">getNodeState</span>(<span class="str">'UUID_NODO'</span>, <span class="str">'velocidad'</span>);
+</pre>
+      </div>
+    </section>
+
+<!-- SECCIÓN 12: HISTORIAL Y EXPORTACIÓN -->
+    <section id="historial-telemetria" class="doc-section">
+      <h2><span class="icon">💾</span> 30. Historial, Exportación & Telemetría</h2>
+      <p>El grafo cuenta con un sistema robusto de memoria, deshacer/rehacer y exportación de datos con Checksum de seguridad.</p>
+      
+      <div class="code-block">
+        <div class="code-header"><span>api_memoria.js</span><button onclick="copyCode(this)">Copiar</button></div>
+        <pre><span class="cm">// 1. Exportar e Importar</span>
+<span class="kw">const</span> <span class="prop">jsonSeguro</span> = <span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">export</span>(<span class="kw">true</span>); <span class="cm">// Incluye Checksum</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">import</span>(<span class="prop">jsonSeguro</span>); <span class="cm">// Verifica coherencia y dibuja todo</span>
+
+<span class="cm">// 2. Deshacer / Rehacer (Ctrl+Z visual)</span>
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">undo</span>();
+<span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">redo</span>();
+
+<span class="cm">// 3. Telemetría y Memoria (Devuelve en Bytes)</span>
+<span class="kw">const</span> <span class="prop">pesoGrafo</span> = <span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">getGraphSize</span>();
+<span class="kw">const</span> <span class="prop">pesoHistorial</span> = <span class="fn">window</span>.<span class="prop">graph</span>.<span class="fn">getHistorySize</span>();
+<span class="fn">console</span>.<span class="fn">log</span>(`Uso total: ${(window.graph.getTotalSize() / 1024).toFixed(2)} KB`);
+</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ACCORDION DROPDOWN TOGGLE LOGIC
+    document.querySelectorAll('.accordion-header').forEach(header => {
+      header.addEventListener('click', () => {
+        header.classList.toggle('active');
+        const content = header.nextElementSibling;
+        content.classList.toggle('open');
+      });
+    });
+
+    function copyCode(btn) {
+      const pre = btn.parentElement.nextElementSibling;
+      navigator.clipboard.writeText(pre.innerText).then(() => {
+        const originalText = btn.innerText;
+        btn.innerText = '¡Copiado!';
+        btn.style.borderColor = '#10B981';
+        btn.style.color = '#10B981';
+        setTimeout(() => {
+          btn.innerText = originalText;
+          btn.style.borderColor = '';
+          btn.style.color = '';
+        }, 1800);
+      });
+    }
+  </script>
+
+  <script>
+    // Search functionality
+    const searchInput = document.getElementById('doc-search');
+    const navLinks = document.querySelectorAll('nav a');
+    const accordions = document.querySelectorAll('.accordion-header');
+    
+    searchInput.addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        
+        if (!term) {
+            // Restore everything
+            navLinks.forEach(link => link.classList.remove('hidden-by-search'));
+            accordions.forEach(acc => {
+                acc.classList.remove('hidden-by-search');
+                // Could restore original open/close state here, but leaving as is is fine
+            });
+            return;
+        }
+        
+        // Filter logic
+        accordions.forEach(acc => {
+            const body = acc.nextElementSibling;
+            const links = body.querySelectorAll('a');
+            let hasVisibleLink = false;
+            
+            links.forEach(link => {
+                if (link.textContent.toLowerCase().includes(term)) {
+                    link.classList.remove('hidden-by-search');
+                    hasVisibleLink = true;
+                } else {
+                    link.classList.add('hidden-by-search');
+                }
+            });
+            
+            if (hasVisibleLink || acc.textContent.toLowerCase().includes(term)) {
+                acc.classList.remove('hidden-by-search');
+                // Auto open if it has a match
+                if (!acc.classList.contains('active')) {
+                    acc.classList.add('active');
+                    body.style.maxHeight = body.scrollHeight + "px";
+                }
+            } else {
+                acc.classList.add('hidden-by-search');
+            }
+        });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JPureFlow.js · Editor Visual de Nodos</title>
+  <link rel="stylesheet" href="nodos_engine.css">
+  <style>
+    /* ═══════════════════════════════════════════════
+       Estilos de la página DEMO (no forman parte de la librería)
+       ═══════════════════════════════════════════════ */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: #0F0E0C;
+      color: #EDE9E1;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    /* Barra de desplazamiento personalizada para la demo */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0A09;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2621;
+      border-radius: 4px;
+      border: 2px solid #0B0A09;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C4622D;
+    }
+
+    /* Barra de herramientas superior */
+    .toolbar {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1A1815;
+      border: 1px solid #322E28;
+      border-radius: 8px;
+      padding: 7px 8px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .45);
+    }
+
+    .toolbar button {
+      background: transparent;
+      border: 1px solid #3B362E;
+      color: #EDE9E1;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+
+    .toolbar button:hover {
+      border-color: #C4622D;
+      color: #E8B08A;
+    }
+
+    .toolbar .sep {
+      width: 1px;
+      height: 18px;
+      background: #322E28;
+    }
+
+    /* Texto de ayuda inferior */
+    .hint {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: #9A9488;
+      background: rgba(26, 24, 21, .88);
+      border: 1px solid #322E28;
+      border-radius: 20px;
+      padding: 6px 14px;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    /* Notificaciones Toast de eventos */
+    .event-toast-container {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 100;
+      pointer-events: none;
+      max-width: 340px;
+    }
+
+    .event-toast {
+      background: rgba(18, 16, 14, 0.92);
+      border: 1px solid #322E28;
+      border-left: 3px solid #C4622D;
+      color: #E6E1DA;
+      font-size: 11px;
+      font-family: monospace;
+      padding: 6px 12px;
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: auto;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <canvas id="canvas"></canvas>
+    <div id="viewport">
+      <svg id="svg-edges" viewBox="-3000 -3000 9000 9000"></svg>
+      <svg id="edge-temp" viewBox="-3000 -3000 9000 9000"></svg>
+      <div id="nodes"></div>
+    </div>
+    <div class="toolbar" role="toolbar" aria-label="herramientas">
+      <button id="btn-add" aria-label="añadir nodo">+ nodo</button>
+      <span class="sep"></span>
+      <button id="btn-toggle-strict" title="Activar/Desactivar validación de tipos compatibles entre puertos">🔒 tipos: estrictos</button>
+      <button id="btn-toggle-magnetic" title="Activar/Desactivar efecto magnético repulsor de nodos">🧲 magnético: ON</button>
+      <button id="btn-toggle-glass" title="Activar/Desactivar destello de reflejo de vidrio (Glass Shine) en nodos">✨ reflejo vidrio: ON</button>
+      <button id="btn-toggle-hitarea" title="Alternar visibilidad y tamaño del campo de clic en líneas SVG">🎯 campo clic: 100% invisible (36px)</button>
+      <button id="btn-toggle-tooltips" title="Activar/Desactivar etiquetas flotantes sobre textos recortados con ...">💬 tooltips: ON</button>
+      <button id="btn-update-demo">⚡ cambiar en vivo</button>
+      <button id="btn-demo">demo</button>
+      <button id="btn-reset">limpiar</button>
+      <span class="sep"></span>
+      <a href="documentacion.html" target="_blank" style="color: #E8B08A; font-size: 12px; text-decoration: none; padding: 5px 10px; border: 1px solid #C4622D; border-radius: 5px; display: inline-flex; align-items: center; gap: 4px;">📚 Documentación</a>
+    </div>
+    <div class="hint">● arrastra desde un puerto y suelta sobre otro nodo para conectar · clic en una arista la borra ·
+      doble clic en el fondo añade un nodo · Supr elimina el nodo seleccionado</div>
+    <div id="toast-container" class="event-toast-container"></div>
+  </div>
+
+  <script src="nodos_engine.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════════════
+    //  CÓDIGO DE DEMOSTRACIÓN — Este archivo NO forma parte de la
+    //  librería nodos_engine.js. Es solo un ejemplo de integración.
+    //  Toda la comunicación se hace a través de window.graph (API pública)
+    //  y window.graph._internal (utilidades expuestas para plugins/demos).
+    // ═══════════════════════════════════════════════════════════════
+    (() => {
+      const G = window.graph;                    // API pública
+      const { state, createNode, renderEdges, applyView, $, toLocal } = G._internal;  // Utilidades internas
+
+      // ──── Doble clic en el canvas: crear nodo aleatorio ────
+      document.getElementById('app').addEventListener('dblclick', e => {
+        if (e.target !== document.getElementById('canvas')) return;
+        const p = toLocal(e.clientX, e.clientY);
+        G.addNode({ posicion: { x: p.x - 90, y: p.y - 45 } });
+      });
+
+      // ──── Botón "Añadir Nodo" ────
+      $('btn-add').addEventListener('click', () => {
+        const p = toLocal(innerWidth / 2 + (Math.random() - .5) * 300, innerHeight / 2 + (Math.random() - .5) * 220);
+        G.addNode({ posicion: { x: p.x - 90, y: p.y - 45 } });
+      });
+
+      // ═══════════════════════════════════════════════
+      //  seedDemo() — Genera el grafo de ejemplo
+      // ═══════════════════════════════════════════════
+      function seedDemo() {
+        G.clear();
+        state.view = { x: 0, y: 0, k: 1 };
+        applyView();
+
+        const cx = innerWidth / 2, cy = innerHeight / 2;
+
+        G.setHitArea({
+          width: 38,
+          color: 'rgba(255, 255, 255, 0.01)',
+          hoverColor: 'rgba(96, 165, 250, 0.35)',
+          opacity: 1
+        });
+
+        // ── Nodo 1: Fuente de Datos ──
+        G.addNode({
+          id: 'n_input',
+          nombre: 'Fuente de Datos API',
+          tipo: 'entrada',
+          icon: '⚡',
+          animated: true, glassShine: true, magnetic: true, close: true, minimize: true,
+          posicion: { x: cx - 440, y: cy - 70 },
+          style_node: { color: '#4C8DFF', background: '#111827', border: '1px solid #1E40AF', borderRadius: '12px', width: '230px' },
+          salidas: [
+            { id: 'raw_json', label: 'JSON Stream', tipo: 'json', color: '#60A5FA', animated: false, disponible: true },
+            { id: 'status_code', label: 'HTTP Status', tipo: 'number', color: '#34D399', animated: false, disponible: true }
+          ]
+        });
+
+        // ── Nodo 2: Agente IA ──
+        G.addNode({
+          id: 'n_ai',
+          nombre: 'Agente LLM IA',
+          tipo: 'proceso',
+          icon: '🤖',
+          animated: true, glassShine: true, magnetic: true, close: true, minimize: true,
+          posicion: { x: cx - 80, y: cy - 160 },
+          style_node: { color: '#C4622D', background: '#1F1B16', border: '1px solid #C4622D', borderRadius: '14px', width: '250px', boxShadow: '0 10px 32px rgba(196, 98, 45, 0.25)' },
+          entradas: [
+            { id: 'in_payload', label: 'Payload', tipo: 'json', color: '#60A5FA' },
+            { id: 'in_config', label: 'Config', tipo: 'text', color: '#F43F5E' }
+          ],
+          salidas: [
+            { id: 'out_result', label: 'Respuesta LLM', tipo: 'string', color: '#F97316', animated: true, disponible: true },
+            { id: 'out_log', label: 'Debug Log', tipo: 'log', color: '#6B7280', disponible: false }
+          ]
+        });
+
+        // ── Nodo 3: Transformador CSV ──
+        G.addNode({
+          id: 'n_format',
+          nombre: 'Transformador CSV',
+          tipo: 'proceso',
+          icon: '⚙️',
+          animated: false, glassShine: true, magnetic: true, close: true, minimize: true,
+          posicion: { x: cx - 80, y: cy + 70 },
+          style_node: { color: '#A855F7', background: '#1B1425', border: '1px solid #7E22CE', borderRadius: '12px', width: '230px' },
+          entradas: [{ id: 'in_data', label: 'Datos Raw', tipo: 'json', color: '#60A5FA' }],
+          salidas: [{ id: 'out_csv', label: 'Archivo CSV', tipo: 'file', color: '#C084FC', disponible: true }]
+        });
+
+        // ── Nodo 4: Stripe (prueba de título largo + tooltip) ──
+        G.addNode({
+          id: 'n_stripe',
+          nombre: 'Pasarela de Pagos Stripe Enterprise & Webhook Multi-Región',
+          tipo: 'entrada',
+          icon: '💳',
+          tooltip: true, glassShine: true, magnetic: true, close: true, minimize: true,
+          posicion: { x: cx - 440, y: cy + 140 },
+          style_node: { color: '#EC4899', background: '#2A1224', border: '1px solid #BE185D', borderRadius: '12px', width: '240px' },
+          salidas: [{ id: 'out_event', label: 'Evento Transacción Stripe Payload', tipo: 'json', color: '#F472B6' }]
+        });
+
+        // ── Nodo 5: Consola Final ──
+        G.addNode({
+          id: 'n_output',
+          nombre: 'Consola Final',
+          tipo: 'salida',
+          icon: '🖥️',
+          glassShine: true, magnetic: true, close: true, minimize: true,
+          posicion: { x: cx + 300, y: cy - 20 },
+          style_node: { color: '#10B981', background: '#062C1E', border: '1px solid #059669', borderRadius: '12px', width: '230px' },
+          entradas: [
+            { id: 'in_res', label: 'Respuesta', tipo: 'string', color: '#F97316' },
+            { id: 'in_file', label: 'Adjunto', tipo: 'file', color: '#C084FC' }
+          ]
+        });
+
+        // ── Nodo 6: Panel de Control UI (todos los tipos de input) ──
+        G.addNode({
+          id: 'n_ui_demo',
+          nombre: 'Panel de Control UI',
+          tipo: 'proceso',
+          icon: '🎛️',
+          posicion: { x: cx - 80, y: cy + 250 },
+          style_node: { color: '#FBBF24', background: '#27272A', border: '1px solid #B45309', width: '250px' },
+          entradas: [],
+          salidas: [{ id: 'out_config', label: 'Config JSON', tipo: 'json', color: '#FCD34D' }],
+          controles: [
+            { tipo: 'text', id: 'endpoint', label: 'URL del Endpoint', defaultValue: 'https://api.openai.com/v1' },
+            { tipo: 'number', id: 'reintentos', label: 'Max Reintentos', min: 0, max: 10, defaultValue: 3 },
+            { tipo: 'slider', id: 'velocidad', label: 'Velocidad (ms)', min: 1, max: 100, defaultValue: 50 },
+            { tipo: 'select', id: 'modelo', label: 'Modelo de IA', options: ['GPT-4', 'Claude 3', 'Llama 3'], defaultValue: 'GPT-4' },
+            { tipo: 'color', id: 'color_tema', label: 'Color del Tema', defaultValue: '#C4622D' },
+            { tipo: 'checkbox', id: 'modo_debug', label: 'Modo Debug' },
+            { tipo: 'button', id: 'btn_test', text: 'Exportar JSON a Consola', color: '#B45309' }
+          ],
+          htmlPersonalizado: '<div style="margin-top:10px; padding:8px; background:rgba(0,0,0,0.5); border-radius:4px; font-size:11px; text-align:center; color:#9CA3AF;">UI Dinámica con Data Binding</div>'
+        });
+
+        // ── Conexiones ──
+        G.connect('n_input', 'raw_json', 'n_ai', 'in_payload');
+        G.connect('n_input', 'raw_json', 'n_format', 'in_data');
+        G.connect('n_ai', 'out_result', 'n_output', 'in_res', '#F97316', { animated: true });
+        G.connect('n_format', 'out_csv', 'n_output', 'in_file');
+      }
+
+      // ═══════════════════════════════════════════════
+      //  Temas demo para el botón "Cambiar Estilo en Vivo"
+      // ═══════════════════════════════════════════════
+      const demoThemes = [
+        { text: 'Ultra LLM Turbo', icon: '🔥',
+          header: { background: 'rgba(239, 68, 68, 0.25)', textColor: '#FCA5A5', dotColor: '#EF4444', borderBottom: '1px solid rgba(239,68,68,0.4)' },
+          style: { background: 'rgba(43, 17, 17, 0.85)', border: '1px solid #EF4444', backdropBlur: '16px', boxShadow: '0 12px 36px rgba(239,68,68,0.3)' } },
+        { text: 'Agente LLM Pro', icon: '🟢',
+          header: { background: 'rgba(16, 185, 129, 0.20)', textColor: '#6EE7B7', dotColor: '#10B981', borderBottom: '1px solid rgba(16,185,129,0.3)' },
+          style: { background: 'rgba(15, 41, 30, 0.85)', border: '1px solid #10B981', backdropBlur: '14px', boxShadow: '0 12px 36px rgba(16,185,129,0.25)' } },
+        { text: 'Agente LLM Quantum', icon: '✨',
+          header: { background: 'rgba(217, 70, 239, 0.25)', textColor: '#F0ABFC', dotColor: '#D946EF', borderBottom: '1px solid rgba(217,70,239,0.4)' },
+          style: { background: 'rgba(46, 16, 53, 0.85)', border: '1px solid #D946EF', backdropBlur: '20px', boxShadow: '0 12px 36px rgba(217,70,239,0.3)' } },
+        { text: 'Agente LLM IA', icon: '🤖',
+          header: { background: 'rgba(196, 98, 45, 0.20)', textColor: '#E8B08A', dotColor: '#C4622D', borderBottom: '1px solid rgba(196,98,45,0.3)' },
+          style: { background: 'rgba(31, 27, 22, 0.88)', border: '1px solid #C4622D', backdropBlur: '12px', boxShadow: '0 10px 32px rgba(196,98,45,0.25)' } }
+      ];
+      let demoThemeIdx = 0;
+
+      // ═══════════════════════════════════════════════
+      //  Botones de la barra de herramientas del demo
+      // ═══════════════════════════════════════════════
+      $('btn-toggle-strict').addEventListener('click', () => {
+        G.setStrictTypes(!G.getStrictTypes());
+      });
+
+      let magneticEnabled = true;
+      $('btn-toggle-magnetic').addEventListener('click', () => {
+        magneticEnabled = !magneticEnabled;
+        $('btn-toggle-magnetic').textContent = magneticEnabled ? '🧲 magnético: ON' : '🧲 magnético: OFF';
+        G.getNodes().forEach(n => G.updateNode(n.id, { magnetic: magneticEnabled }));
+      });
+
+      let glassShineEnabled = true;
+      $('btn-toggle-glass').addEventListener('click', () => {
+        glassShineEnabled = !glassShineEnabled;
+        $('btn-toggle-glass').textContent = glassShineEnabled ? '✨ reflejo vidrio: ON' : '✨ reflejo vidrio: OFF';
+        G.getNodes().forEach(n => G.updateNode(n.id, { glassShine: glassShineEnabled }));
+      });
+
+      const hitAreaModes = [
+        { label: '🎯 campo clic: 100% invisible (36px)', invisible: true, width: 36 },
+        { label: '🎯 campo clic: resplandor (38px)', invisible: false, width: 38, color: 'rgba(255, 255, 255, 0.01)', hoverColor: 'rgba(96, 165, 250, 0.35)', opacity: 1 },
+        { label: '🎯 campo clic: neón claro (48px)', invisible: false, width: 48, color: 'rgba(96, 165, 250, 0.15)', hoverColor: 'rgba(96, 165, 250, 0.50)', opacity: 1 }
+      ];
+      let currentHitAreaIdx = 0;
+      $('btn-toggle-hitarea').addEventListener('click', () => {
+        currentHitAreaIdx = (currentHitAreaIdx + 1) % hitAreaModes.length;
+        const mode = hitAreaModes[currentHitAreaIdx];
+        $('btn-toggle-hitarea').textContent = mode.label;
+        G.setHitArea(mode);
+      });
+
+      let tooltipsEnabled = true;
+      $('btn-toggle-tooltips').addEventListener('click', () => {
+        tooltipsEnabled = !tooltipsEnabled;
+        $('btn-toggle-tooltips').textContent = tooltipsEnabled ? '💬 tooltips: ON' : '💬 tooltips: OFF';
+        G.getNodes().forEach(n => G.updateNode(n.id, { tooltip: tooltipsEnabled }));
+      });
+
+      $('btn-update-demo').addEventListener('click', () => {
+        const targetNode = G.getNode('n_ai') || G.getNodes()[0];
+        if (!targetNode) return;
+        demoThemeIdx = (demoThemeIdx + 1) % demoThemes.length;
+        const theme = demoThemes[demoThemeIdx];
+        G.updateNode(targetNode.id, {
+          nombre: theme.text, icon: theme.icon, header: theme.header, style_node: theme.style
+        });
+      });
+
+      $('btn-demo').addEventListener('click', seedDemo);
+      $('btn-reset').addEventListener('click', () => G.clear());
+
+      // ── Hook: Exportar JSON a consola al hacer clic en el botón del panel UI ──
+      G.onControlClick = (nodeId, ctrlId, estado) => {
+        if (ctrlId === 'btn_test') {
+          console.log('--- EXPORTANDO GRAFO A JSON ---');
+          console.dir(JSON.parse(G.export(true)));
+          console.log('--- FIN EXPORTACIÓN ---');
+        }
+      };
+
+      // ── Inicialización ──
+      seedDemo();
+    })();
+  </script>
+</body>
+
+</html>
